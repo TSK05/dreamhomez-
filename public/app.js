@@ -17,7 +17,7 @@ function card(pic,title,action){return '<button class="card" onclick="'+action+'
 function serviceCards(ids){return ids.map(i=>card(services[i][1],services[i][0],'showItem('+i+',true)')).join('')}
 function showItem(i,service=false){
 const [pic,title,id]=service?[services[i][1],services[i][0],i]:projects[i];
-$('#detail').innerHTML='<img src="'+pic+'.jpg" alt="'+title+'"><div class="info"><h3>'+title+'</h3><p>'+services[id][2]+'</p>'+btn('Get a quote','quote/'+id)+(service?' &nbsp; <a href="#projects/'+id+'">View designs →</a>':'')+'</div>';dialog.showModal()}
+$('#detail').innerHTML='<img src="'+pic+'.jpg" alt="'+title+'"><div class="info"><h3>'+title+'</h3><p>'+services[id][2]+'</p>'+btn('Get a quote','quote/'+id)+'</div>';dialog.showModal()}
 $('.close').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 function change(step){slide=(slide+step+slides.length)%slides.length;document.querySelectorAll('.hero img').forEach((el,i)=>el.classList.toggle('on',i===slide));$('.count b').textContent='0'+(slide+1);$('.line i').style.width=(slide+1)*25+'%';$('.controls strong').textContent=slides[slide][1]}
 function home(){
