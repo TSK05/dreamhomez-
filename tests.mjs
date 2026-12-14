@@ -23,3 +23,42 @@ const bytes=Buffer.from(await res.arrayBuffer());
 assert.equal(bytes.subarray(0,2).toString(),'PK');
 assert.ok(bytes.includes('A&amp;B'));
 })
+test('owner controls, follow-ups, provider failures and duplicate protection',async t=>{
+ const db=new DatabaseSync(':memory:');
+ for(const file of fs.readdirSync('migrations').sort())db.exec(fs.readFileSync('migrations/'+file,'utf8'));
+ const env={ENQUIRY_OWNER:'owner@example.org',ALERT_ENCRYPTION_KEY:crypto.randomUUID(),EXPORT_PASSWORD:crypto.randomUUID(),DB:{prepare(sql){
+ const q=db.prepare(sql);let args=[];return {bind(...values){args=values;return this},run(){return {meta:q.run(...args)}},all(){return {results:q.all(...args)}},first(){return q.get(...args)}}}}};
+ const origin='https://example.org',owner={Authorization:'Basic '+btoa('admin:'+env.EXPORT_PASSWORD)};
+ const call=(path,payload,headers=owner)=>worker.fetch(new Request(origin+'/api/'+path,{method:payload?'POST':'GET',headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify(payload)}),env);
+ const admin=body=>call('admin/data',body);
+ for(const path of ['admin','admin/data','enquiries.xlsx'])assert.ok([401,403].includes((await call(path,undefined,{})).status));
+ assert.equal((await call('admin')).status,200);
+ assert.equal((await call('admin/data',{action:'disconnect'},{...owner,origin:'https://other.invalid'})).status,403);
+ const payload={id:crypto.randomUUID(),Name:'Example',Mobile:'0000000000',Location:'Test',Property:'Villa',Service:'Bedrooms',Budget:'',Details:'private test',Contact:'Mulla Abbas'};
+ const submit=()=>call('enquiries',payload,{});
+ assert.equal((await submit()).status,200);
+ const save={action:'save',id:payload.id,stage:'Visit scheduled',visit:'2027-02-20T11:00',items:[{label:'Panels',qty:2.5,rate:100}],notes:'measure wall',revision:''};
+ assert.equal((await admin({...save,visit:''})).status,400);
+ assert.equal((await admin(save)).status,200);
+ assert.equal((await admin(save)).status,409);
+ const data=await (await admin()).json();
+ assert.equal(data.rows[0].notes,save.notes);
+ assert.deepEqual(JSON.parse(data.rows[0].items),save.items);
+ const token='re_'+crypto.randomUUID();
+ let sends=0,fail=false;
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  assert.equal(url,'https://api.resend.com/emails');
+  assert.equal(opts.headers.Authorization,'Bearer '+token);
+  assert.ok(!opts.body.includes(payload.Details));
+  sends++;return Response.json({id:'test'},{status:fail?500:200});
+ });
+ assert.equal((await admin({action:'connect',token,sender:'test@example.org'})).status,200);
+ assert.ok(!db.prepare('SELECT cipher FROM mail_settings').get().cipher.includes(token));
+ assert.ok(!(await (await admin()).text()).includes(token));
+ payload.id=crypto.randomUUID();await submit();await submit();assert.equal(sends,2);
+ fail=true;payload.id=crypto.randomUUID();assert.equal((await submit()).status,200);
+ assert.equal(db.prepare('SELECT state FROM alerts WHERE id=?').get(payload.id).state,'Failed');
+ fail=false;assert.equal((await (await admin({action:'retry',id:payload.id})).json()).state,'Accepted');
+ assert.equal((await admin({action:'disconnect'})).status,200);
+ assert.equal(db.prepare('SELECT count(*) AS n FROM enquiries').get().n,3);
+});

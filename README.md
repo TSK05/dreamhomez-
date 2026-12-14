@@ -26,3 +26,9 @@ Open the local URL printed by Wrangler. Use fictional enquiry details. The Excel
 7. Before promoting the site, confirm both WhatsApp contacts and photo rights, review the privacy notice, and configure request limits for the submission endpoint.
 
 The frontend is in public/. The handler and workbook generator are in worker/. The schema lives in migrations/. GitHub Pages alone cannot run these APIs.
+
+## Owner dashboard
+
+Go to /api/admin and sign in with the same admin credentials used for the Excel export. Apply migration 0002 before updating an existing deployment. Changes to stage, visit date (IST), notes and quotation items are saved with Save changes. Print / Save PDF produces a customer-facing quotation without internal notes. Visits are recorded in the dashboard only. Review the quote before sharing it.
+
+For optional email alerts, set ENQUIRY_OWNER to the owner's email address and ALERT_ENCRYPTION_KEY to a unique random 32-byte secret using Wrangler secrets. Retain the key for future deployments. Never commit these values. Open Email alerts and connect a sending-only Resend API key. Alternatively set RESEND_API_KEY and ALERT_FROM as server secrets alongside ENQUIRY_OWNER. A verified sender is needed for production. Alerts contain a short enquiry ID only. Accepted means Resend accepted the request, not that it reached the inbox. Retry failed alerts from the enquiry. Connecting does not send historical alerts.
