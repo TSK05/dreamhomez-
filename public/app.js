@@ -53,7 +53,49 @@ if(!form.querySelector('[role=alert]'))form.insertAdjacentHTML('beforeend','<p c
 }}
 function toggle(open){nav.classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',open);$('#menu').textContent=open?'×':'☰'}
 $('#menu').onclick=()=>toggle(!nav.classList.contains('open'));nav.onclick=()=>toggle(false);
+function welcome(){
+  const cover=document.createElement('div');
+  cover.className='welcome';
+  cover.setAttribute('aria-label','DreamHomez Interiors');
+  cover.setAttribute('role','region');
+  cover.innerHTML=`
+    <div class="entry-photo"></div>
+    <div class="entry-copy">
+      <svg class="entry-mark" aria-hidden="true" viewBox="0 0 108 86">
+        <path d="M3 46 54 5l51 41M15 41v36h78V41M24 37l30-24 30 24"/>
+        <path d="M30 41h10c24 0 24 29 0 29H30m4-29v29m26-29v29m18-29v29M60 55h18M56 41h8m10 0h8M56 70h8m10 0h8"/>
+      </svg>
+      <h1>Dream<em>Homez</em></h1>
+      <div class="entry-sub">Interiors</div>
+      <a class="enter" href="#home">Enter home ${arrow}</a>
+    </div>`;
+  document.body.prepend(cover);
+  document.body.classList.add('at-entry');
+  for(const el of [$('header'),main,$('footer')])el.inert=true;
+  const enter=cover.querySelector('.enter');
+  enter.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    if(cover.classList.contains('opening'))return;
+    function finish(){
+      if(!cover.isConnected)return;
+      location.hash='home';
+    }
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return finish();
+    cover.classList.add('opening');
+    cover.addEventListener('animationend',event=>{
+      if(event.animationName==='openRoom')finish();
+    });
+    setTimeout(finish,1450);
+  };
+}
 function render(){
+const oldCover=$('.welcome');
+if(oldCover){
+  oldCover.remove();
+  document.body.classList.remove('at-entry');
+  for(const el of [$('header'),main,$('footer')])el.inert=false;
+}
 const [route='home',id]=(location.hash.slice(1)||'home').split('/');dialog.close();toggle(false);
 document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));
 if(route==='services')main.innerHTML='<section><div class="label">Our services</div><h1>What would you like to design?</h1><p>Choose a space to see design ideas and request a quote.</p><div class="grid">'+serviceCards(services.map((_,i)=>i))+'</div></section>';
@@ -62,6 +104,8 @@ let filter=services[Number(id)]?Number(id):-1;
 main.innerHTML='<section><div class="label">Project gallery</div><h1>Design inspiration</h1><p>Explore reference images for your project. Select a design to request a quote for a similar space.</p><div class="filters">'+['All rooms',...services.map(x=>x[0])].map((n,i)=>'<a class="'+(filter===i-1?'active':'')+'" href="#projects'+(i?'/'+(i-1):'')+'">'+n+'</a>').join('')+'</div><div class="grid">'+projects.map(([pic,n,s],i)=>filter===-1||filter===s?card(pic,n,'showItem('+i+')'):'').join('')+'</div></section>';
 }else if(route==='quote')quote(id);
 else if(route==='contact')main.innerHTML=`<section class="split"><div><div class="label">Contact</div><h1>Let’s talk interiors.</h1><p>Call our team to discuss your room, budget and timeline, or share your requirements on WhatsApp.</p><a class="contact" href="tel:+919346708994">${phone}Mulla Abbas <b>9346708994</b></a><a class="contact" href="tel:+919394848967">${phone}Shaik Faisal <b>9394848967</b></a><br>${btn('Get a quote','quote')}</div><img src="16.jpg" alt="Dining space with garden views"></section>`;
-else home();
+else if(!location.hash||route==='welcome'){home();welcome()}
+else if(!oldCover)home();
+else {main.tabIndex=-1;main.focus({preventScroll:true})}
 window.scrollTo(0,0)}
 window.onhashchange=render;render()
