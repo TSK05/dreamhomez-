@@ -9,20 +9,20 @@ const services=[
 ['TV units',2,'Frame your screen with concealed wiring and tailored shelving.'],
 ['False ceilings',4,'Define the room with a ceiling plan for recessed lights and fans.'],
 ['Full home interiors',6,'Coordinate furniture, colours and finishes across your home.']];
-const projects=[[10,'Sunlit living room',1],[9,'White oak kitchen',0],[12,'Charcoal bedroom',2],[16,'Garden dining room',4],[15,'Timber wardrobe',3],[2,'Media wall',5],[8,'Kitchen with open shelving',0],[1,'Walnut and leather lounge',1],[13,'Bedroom in sage',2],[4,'Recessed lighting',6],[6,'Open-plan retreat',7],['k6','City bedroom',2]];
+const examples=[[10,'Sunlit living room',1],[9,'White oak kitchen',0],[12,'Charcoal bedroom',2],[16,'Garden dining room',4],[15,'Timber wardrobe',3],[2,'Media wall',5],[8,'Kitchen with open shelving',0],[1,'Walnut and leather lounge',1],[13,'Bedroom in sage',2],[4,'Recessed lighting',6],[6,'Open-plan retreat',7],['k6','City bedroom',2]];
 const slides=[[10,'Living room'],[9,'Modular kitchen'],[12,'Bedroom'],[16,'Dining space']];
 let slide=0;
 const btn=(title,to)=>'<a class="btn" href="#'+to+'">'+title+arrow+'</a>';
-function card(pic,title,action){return '<button class="card" onclick="'+action+'"><div><img loading="lazy" alt="" src="'+pic+'.jpg"></div><h3>'+title+arrow+'</h3></button>'}
+function card(pic,title,action){return '<button class="card" onclick="'+action+'"><div><img loading="lazy" width="800" height="600" alt="" src="'+pic+'.jpg"></div><h3>'+title+arrow+'</h3></button>'}
 function serviceCards(ids){return ids.map(i=>card(services[i][1],services[i][0],'showItem('+i+',true)')).join('')}
 function showItem(i,service=false){
-const [pic,title,id]=service?[services[i][1],services[i][0],i]:projects[i];
+const [pic,title,id]=service?[services[i][1],services[i][0],i]:examples[i];
 $('#detail').innerHTML='<img src="'+pic+'.jpg" alt="'+title+'"><div class="info"><h3>'+title+'</h3><p>'+services[id][2]+'</p>'+btn('Get a quote','quote/'+id)+'</div>';dialog.showModal()}
 $('.close').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 function change(step){slide=(slide+step+slides.length)%slides.length;document.querySelectorAll('.hero img').forEach((el,i)=>el.classList.toggle('on',i===slide));$('.count b').textContent='0'+(slide+1);$('.line i').style.width=(slide+1)*25+'%';$('.controls strong').textContent=slides[slide][1]}
 function home(){
 main.innerHTML=`<div class="hero">${slides.map(([pic,name],i)=>'<img class="'+(i?'':'on')+'" src="'+pic+'.jpg" alt="'+name+'" fetchpriority="'+(i?'low':'high')+'">').join('')}
-<div class="intro"><div class="label">Custom home interiors</div><h1>Bringing your<br><em>vision to life.</em></h1><div class="actions">${btn('Explore projects','projects')}<a class="btn ghost" href="#quote">Get a quote</a></div></div>
+<div class="intro"><div class="label">Custom home interiors</div><h1>Bringing your<br><em>vision to life.</em></h1><div class="actions">${btn('Explore services','services')}<a class="btn ghost" href="#quote">Get a quote</a></div></div>
 <div class="controls"><div class="count"><b>01</b><div class="line"><i></i></div><span>04</span></div><div class="count"><strong aria-live="polite"></strong><button class="prev" aria-label="Previous interior" onclick="change(-1)">${arrow}</button><button aria-label="Next interior" onclick="change(1)">${arrow}</button></div></div></div>
 <div class="benefits"><div><svg viewBox="0 0 40 40"><path d="M3 15 11 6h18l8 9-17 20zM3 15h34M20 35l-8-20 8-9 8 9-8 20M11 6l1 9m17-9-1 9"/></svg>Premium quality</div><div><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><path d="M20 9v11l8 5"/></svg>On-time delivery</div><div><svg viewBox="0 0 40 40"><path d="M6 28 29 5l6 6-23 23-8 2zM6 28l6 6M25 9l6 6M15 18 4 7l4-4 11 11m6 6 11 11-5 5-11-11M8 11l3-3M26 31l3-3"/></svg>Customized designs</div></div>
 <section><div class="row"><h2>Explore by room</h2><a href="#services">All services →</a></div><div class="grid">${serviceCards([0,1,2])}</div></section>`;change(-slide)
@@ -96,13 +96,32 @@ if(oldCover){
   document.body.classList.remove('at-entry');
   for(const el of [$('header'),main,$('footer')])el.inert=false;
 }
+if(/^#projects(?:\/|$)/.test(location.hash)){
+  const oldFilter=location.hash.split('/')[1];
+  history.replaceState(null,'','#services/'+(/^[0-7]$/.test(oldFilter)?oldFilter:'all'));
+}
 const [route='home',id]=(location.hash.slice(1)||'home').split('/');dialog.close();toggle(false);
 document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));
-if(route==='services')main.innerHTML='<section><div class="label">Our services</div><h1>What would you like to design?</h1><p>Choose a space to see design ideas and request a quote.</p><div class="grid">'+serviceCards(services.map((_,i)=>i))+'</div></section>';
-else if(route==='projects'){
-let filter=services[Number(id)]?Number(id):-1;
-main.innerHTML='<section><div class="label">Project gallery</div><h1>Design inspiration</h1><p>Explore reference images for your project. Select a design to request a quote for a similar space.</p><div class="filters">'+['All rooms',...services.map(x=>x[0])].map((n,i)=>'<a class="'+(filter===i-1?'active':'')+'" href="#projects'+(i?'/'+(i-1):'')+'">'+n+'</a>').join('')+'</div><div class="grid">'+projects.map(([pic,n,s],i)=>filter===-1||filter===s?card(pic,n,'showItem('+i+')'):'').join('')+'</div></section>';
-}else if(route==='quote')quote(id);
+if(route==='services'){
+  const filter=id!==undefined && services[Number(id)]?Number(id):-1;
+  const filters=['All rooms',...services.map(x=>x[0])].map((name,i)=>
+    '<a '+(filter===i-1?'class="active" aria-current="true" ':'')+'href="#services/'+(i?i-1:'all')+'">'+name+'</a>').join('');
+  const designs=examples.map(([pic,name,category],i)=>
+    filter===-1||filter===category?card(pic,name,'showItem('+i+')'):'').join('');
+  main.innerHTML=`<section><div class="label">Our services</div><h1>What would you like to design?</h1>
+    <p>Choose a service to see what’s included and request a quote.</p>
+    <div class="grid">${serviceCards(services.map((_,i)=>i))}</div>
+    <div class="ideas" style="margin-top:64px;padding-top:20px;border-top:1px solid #d4c2af">
+      <h2>Design inspiration</h2><p>Browse reference photos by room. Select a design to request a quote for a similar space.</p>
+      <div class="filters">${filters}</div><div class="grid">${designs}</div>
+    </div></section>`;
+  if(id!==undefined){
+    $('.ideas').scrollIntoView({block:'start'});
+    $('.filters .active').focus({preventScroll:true});
+    return;
+  }
+}
+else if(route==='quote')quote(id);
 else if(route==='contact')main.innerHTML=`<section class="split"><div><div class="label">Contact</div><h1>Let’s talk interiors.</h1><p>Call our team to discuss your room, budget and timeline, or share your requirements on WhatsApp.</p><a class="contact" href="tel:+919346708994">${phone}Mulla Abbas <b>9346708994</b></a><a class="contact" href="tel:+919394848967">${phone}Shaik Faisal <b>9394848967</b></a><br>${btn('Get a quote','quote')}</div><img src="16.jpg" alt="Dining space with garden views"></section>`;
 else if(!location.hash||route==='welcome'){home();welcome()}
 else if(!oldCover)home();
