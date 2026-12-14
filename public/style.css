@@ -20,3 +20,40 @@ dialog{padding:0;border:none;border-radius:10px;background:var(--paper);width:mi
 @media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.split img{max-height:360px}nav{display:none}#menu{display:block;margin-left:18px;font-size:24px;color:var(--wine)}header .btn{margin-left:auto}nav.open{display:flex;position:absolute;top:100%;left:0;width:100%;background:var(--paper);flex-direction:column;padding:24px;gap:28px}.benefits div{font-size:17px;gap:8px}.benefits svg{width:28px}}
 @media(max-width:650px){body{--pad:5vw}header{height:74px}.logo{font-size:21px;gap:4px}.logo svg{width:36px}.logo small{font-size:8px;letter-spacing:3px}.btn,header .btn{font-size:13px;gap:10px;padding:0 14px}header .btn{min-height:38px;font-size:12px}header .btn svg,.controls strong{display:none}#menu{margin-left:12px}.hero{height:68svh;min-height:480px;max-height:660px}.hero h1{font-size:13.3vw;margin:22px 0}.hero img{object-position:60% center}.hero:before{background:linear-gradient(90deg,#1e100ac7,#1e100a38),linear-gradient(0deg,#170a0399,transparent 50%)}.label{font-size:10px;letter-spacing:2px;gap:9px}.label:before{width:26px}.actions{gap:10px;margin-top:26px}.controls{bottom:24px}.controls button{width:38px;height:38px}.line{width:60px}.count{gap:9px;font-size:12px}.benefits{padding:22px 0}.benefits div{flex-direction:column;text-align:center;font-size:16px;text-wrap:balance;padding:0 10px}.benefits svg{height:30px}.grid,form{grid-template-columns:1fr;gap:22px}section{padding:45px var(--pad)}.row a{font-size:12px}h2{font-size:30px}.row{margin-bottom:8px}.filters a{padding:8px 12px}footer{display:grid;grid-template-columns:1fr}.contact{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* The entrance sits over the loaded home page so the reveal needs no network round trip. */
+.at-entry{overflow:hidden}
+.welcome{position:fixed;inset:0;z-index:20;background:#311911;color:var(--paper);display:grid;place-items:center;isolation:isolate;overflow:hidden}
+.entry-photo,.entry-photo:after,.welcome:before{position:absolute;inset:0;content:""}
+.entry-photo{background:url(1.jpg) center 57%/cover;z-index:-1;animation:settle 1.5s ease-out both}
+.entry-photo:after{background:linear-gradient(180deg,#16090260,#371a0b33 50%,#20090384),radial-gradient(ellipse at center,#1f0d08b0 0%,#26120780 40%,#30180327 85%)}
+.welcome:before{inset:clamp(14px,2.1vw,38px);border:1px solid #efd49b75;pointer-events:none}
+.entry-copy{text-align:center;animation:arrive .75s ease-out both}
+.entry-mark{width:clamp(76px,7.6vw,144px);height:auto;color:#f4d499;stroke-width:2}
+.entry-copy h1{font:normal min(11.3vw,21vh,204px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.06em;margin:clamp(10px,2vh,30px) 0;text-shadow:0 4px 28px #24110540}
+.entry-copy em{margin-left:.045em;color:#f4d59e;letter-spacing:-.05em}
+.entry-sub{display:flex;align-items:center;justify-content:center;gap:clamp(16px,2.3vw,44px);font:600 clamp(12px,1.2vw,22px) DM,sans-serif;text-transform:uppercase;letter-spacing:.62em}
+.entry-sub:before,.entry-sub:after{content:'';width:clamp(42px,7vw,140px);height:1px;background:#e7c587}
+.entry-sub:before{margin-right:.62em}
+.enter{display:inline-flex;align-items:center;justify-content:center;gap:28px;background:var(--wine);border:1px solid #dab878;border-radius:60px;color:var(--paper);font:600 16px DM,sans-serif;padding:17px 32px;margin-top:clamp(34px,7.8vh,95px);transition:background .3s,transform .3s;box-shadow:0 6px 25px #21080230}
+.enter svg{color:#f6dca8;width:25px;transition:transform .3s}
+.enter:hover{background:#751923;transform:translateY(-2px)}
+.enter:hover svg{transform:translateX(5px)}
+.enter:focus-visible{outline:3px solid white;outline-offset:5px}
+.opening{animation:openRoom 1.16s cubic-bezier(.68,0,.22,1) both;pointer-events:none}
+.opening .entry-copy{animation:fadeBrand .32s ease-in both}
+.opening .entry-photo{animation:pushIn 1.16s ease-in both}
+body:has(.opening) .hero img.on{animation:stepInside 1.16s ease-out both}
+body:has(.opening) .intro{animation:arrive .68s .48s ease-out both}
+@keyframes settle{from{transform:scale(1.045)}to{transform:scale(1)}}
+@keyframes arrive{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeBrand{to{opacity:0;transform:scale(1.05)}}
+@keyframes pushIn{to{transform:scale(1.22)}}
+@keyframes stepInside{from{transform:scale(1.12)}to{transform:none}}
+@keyframes openRoom{
+  0%,18%{clip-path:polygon(0 0,50% 0,50% 100%,50% 100%,50% 0,100% 0,100% 100%,0 100%)}
+  100%{clip-path:polygon(0 0,0 0,0 100%,100% 100%,100% 0,100% 0,100% 100%,0 100%)}
+}
+@media(max-width:650px){.entry-copy h1{font-size:14.4vw}.entry-photo{background-position:57% center}.enter{font-size:15px;padding:15px 26px}.entry-sub{font-size:11px}}
+@media(max-height:490px){.entry-mark{width:52px}.entry-copy h1{font-size:min(10vw,17vh)}.enter{margin-top:22px;padding:10px 22px}}
+@media(prefers-reduced-motion:reduce){.welcome,.welcome *{animation:none!important}}
